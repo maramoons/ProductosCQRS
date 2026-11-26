@@ -1,0 +1,53 @@
+@Productos_HostAddress = http://localhost:5103
+
+### Listar todos los productos
+GET {{Productos_HostAddress}}/v1/api/productos
+Accept: application/json
+
+### Buscar productos por texto o categoria
+GET {{Productos_HostAddress}}/v1/api/productos?search=iphone&categoria=Celular
+Accept: application/json
+
+### Obtener producto por ID
+GET {{Productos_HostAddress}}/v1/api/productos/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+Accept: application/json
+
+### Crear producto
+POST {{Productos_HostAddress}}/v1/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Samsung Galaxy S25",
+  "descripcion": "Smartphone 256GB",
+  "marca": "SAMSUNG",
+  "modelo": "Galaxy S25",
+  "categoria": "Celular",
+  "precio": 1650000,
+  "stock": 10
+}
+
+### Reemplazar producto completo (PUT)
+PUT {{Productos_HostAddress}}/v1/api/productos/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+Content-Type: application/json
+
+{
+  "nombre": "Samsung Galaxy S24 Ultra",
+  "descripcion": "Smartphone flagship con S Pen, 512GB",
+  "marca": "SAMSUNG",
+  "modelo": "Galaxy S24 Ultra",
+  "categoria": "Celular",
+  "precio": 1999000,
+  "stock": 20
+}
+
+### Actualizar parcialmente un producto (PATCH)
+PATCH {{Productos_HostAddress}}/v1/api/productos/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+Content-Type: application/json
+
+{
+  "precio": 1850000,
+  "stock": 18
+}
+
+### Eliminar producto (DELETE)
+DELETE {{Productos_HostAddress}}/v1/api/productos/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
