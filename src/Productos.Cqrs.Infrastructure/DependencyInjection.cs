@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Productos.Cqrs.Application.Abstractions.Data;
 using Productos.Cqrs.Domain.Common;
 using Productos.Cqrs.Domain.Productos;
+using Productos.Cqrs.Infrastructure.Health;
 using Productos.Cqrs.Infrastructure.Persistence;
 using Productos.Cqrs.Infrastructure.ReadModels;
 
@@ -22,6 +23,7 @@ public static class DependencyInjection
 
         // Lectura
         services.AddScoped<IProductosReadStore, ProductosReadStore>();
+        services.AddScoped<IVerificadorConexionDb, VerificadorConexionDb>();
 
         services.AddSingleton(TimeProvider.System);
 

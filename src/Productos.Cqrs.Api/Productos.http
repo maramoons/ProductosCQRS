@@ -1,7 +1,13 @@
 @Productos_HostAddress = http://localhost:5103
 
-### Listar todos los productos
-GET {{Productos_HostAddress}}/v1/api/productos
+### Health check (liveness y readiness)
+GET {{Productos_HostAddress}}/health/live
+
+### Readiness (incluye PostgreSQL)
+GET {{Productos_HostAddress}}/health/ready
+
+### Listar productos (paginado)
+GET {{Productos_HostAddress}}/v1/api/productos?pagina=1&tamanoPagina=10
 Accept: application/json
 
 ### Buscar productos por texto o categoria

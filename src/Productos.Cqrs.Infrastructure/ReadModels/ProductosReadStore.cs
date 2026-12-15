@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Productos.Cqrs.Application.Abstractions.Data;
+using Productos.Cqrs.Application.Common;
 using Productos.Cqrs.Application.Productos;
 using Productos.Cqrs.Domain.Productos;
 using Productos.Cqrs.Infrastructure.Persistence;
@@ -16,8 +17,13 @@ internal sealed class ProductosReadStore(ProductosDbContext db) : IProductosRead
                 p.Precio, p.Stock, p.Estado, p.FechaCreacion, p.FechaActualizacion))
             .FirstOrDefaultAsync(ct);
 
-    public async Task<IReadOnlyList<ProductoResponse>> ListarAsync(
-        string? search, string? categoria, string? marca, CancellationToken ct = default)
+    public async Task<ResultadoPaginado<ProductoResponse>> ListarAsync(
+        string? search,
+        string? categoria,
+        string? marca,
+        int pagina,
+        int tamanoPagina,
+        CancellationToken ct = default)
     {
         var query = db.Productos.AsNoTracking();
 
@@ -37,11 +43,17 @@ internal sealed class ProductosReadStore(ProductosDbContext db) : IProductosRead
         if (!string.IsNullOrWhiteSpace(marca))
             query = query.Where(p => p.Marca == marca.ToUpperInvariant());
 
-        return await query
+        var totalElementos = await query.CountAsync(ct);
+
+        var elementos = await query
             .OrderBy(p => p.Nombre)
+            .Skip((pagina - 1) * tamanoPagina)
+            .Take(tamanoPagina)
             .Select(p => new ProductoResponse(
                 p.Id, p.Nombre, p.Descripcion, p.Marca, p.Modelo, p.Categoria,
                 p.Precio, p.Stock, p.Estado, p.FechaCreacion, p.FechaActualizacion))
             .ToListAsync(ct);
+
+        return new ResultadoPaginado<ProductoResponse>(elementos, pagina, tamanoPagina, totalElementos);
     }
 }
