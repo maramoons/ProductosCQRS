@@ -74,10 +74,11 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
         }
         else if (problem.Status == StatusCodes.Status503ServiceUnavailable)
         {
-            logger.LogWarning("Base de datos no disponible en {Metodo} {Ruta}: {TipoExcepcion}",
+            logger.LogError("Base de datos no disponible en {Metodo} {Ruta}: {TipoExcepcion}",
                 context.Request.Method, context.Request.Path.Value, exception.GetType().Name);
         }
 
+        problem.Extensions["traceId"] = context.TraceIdentifier;
         context.Response.StatusCode = problem.Status!.Value;
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext
         {

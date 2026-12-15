@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Productos.Cqrs.Application.Abstractions.Messaging;
 using Productos.Cqrs.Application.Common;
 using Productos.Cqrs.Domain.Productos;
@@ -8,7 +9,8 @@ namespace Productos.Cqrs.Application.Productos.Commands.ActualizarProducto;
 internal sealed class ActualizarProductoCommandHandler(
     IProductoRepository repository,
     IUnitOfWork unitOfWork,
-    TimeProvider timeProvider) : ICommandHandler<ActualizarProductoCommand, ProductoResponse>
+    TimeProvider timeProvider,
+    ILogger<ActualizarProductoCommandHandler> logger) : ICommandHandler<ActualizarProductoCommand, ProductoResponse>
 {
     public async Task<ProductoResponse> Handle(ActualizarProductoCommand command, CancellationToken ct)
     {
@@ -26,6 +28,8 @@ internal sealed class ActualizarProductoCommandHandler(
             timeProvider.GetUtcNow().UtcDateTime);
 
         await unitOfWork.SaveChangesAsync(ct);
+
+        logger.LogInformation("Producto {ProductoId} actualizado completamente", producto.Id);
 
         return producto.ToResponse();
     }

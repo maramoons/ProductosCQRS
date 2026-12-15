@@ -7,3 +7,11 @@
 **/*.user
 **/*.suo
 .DS_Store
+.env
+.env.*
+!.env.example
+.github
+deploy
+docs
+*.md
+docker-compose*.yml

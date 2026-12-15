@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-ProductosDb}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-123}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configurar POSTGRES_PASSWORD}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -45,12 +45,9 @@ services:
         condition: service_started
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
-      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-ProductosDb};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-123}
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-ProductosDb};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?Configurar POSTGRES_PASSWORD}
       Seq__Url: ${SEQ_URL:-http://seq:80}
       OpenApi__Habilitado: ${OPENAPI_HABILITADO:-true}
-      LimitesTasa__VentanaSegundos: ${LIMITES_VENTANA_SEGUNDOS:-60}
-      LimitesTasa__ConsultasPorVentana: ${LIMITES_CONSULTAS:-60}
-      LimitesTasa__MutacionesPorVentana: ${LIMITES_MUTACIONES:-20}
     ports:
       - "${API_PORT:-9090}:9090"
 

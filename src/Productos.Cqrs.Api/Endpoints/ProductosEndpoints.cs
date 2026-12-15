@@ -1,4 +1,3 @@
-using Productos.Cqrs.Api.Seguridad;
 using Productos.Cqrs.Application.Abstractions.Messaging;
 using Productos.Cqrs.Application.Productos.Commands.ActualizarProducto;
 using Productos.Cqrs.Application.Productos.Commands.CrearProducto;
@@ -15,7 +14,6 @@ public static class ProductosEndpoints
     {
         var group = app.MapGroup("/v1/api/productos")
             .WithTags("Productos")
-            .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         // ---------- Queries (GET) ----------
@@ -32,14 +30,12 @@ public static class ProductosEndpoints
             .WithName("ListarProductos")
             .WithSummary("Listar productos")
             .WithDescription("Obtiene una lista paginada de productos con filtros opcionales por texto, categoria y marca.")
-            .RequireRateLimiting(PoliticasLimite.Consultas)
             .ProducesValidationProblem();
 
         group.MapGet("/{id:guid}", async (Guid id, ISender sender, CancellationToken ct)
                 => TypedResults.Ok(await sender.Send(new ObtenerProductoQuery(id), ct)))
             .WithName("ObtenerProducto")
             .WithSummary("Obtener producto por ID")
-            .RequireRateLimiting(PoliticasLimite.Consultas)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
@@ -51,8 +47,8 @@ public static class ProductosEndpoints
             })
             .WithName("CrearProducto")
             .WithSummary("Crear un nuevo producto")
-            .RequireRateLimiting(PoliticasLimite.Mutaciones)
             .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
         group.MapPut("/{id:guid}", async (Guid id, ActualizarProductoRequest body, ISender sender, CancellationToken ct) =>
@@ -65,9 +61,9 @@ public static class ProductosEndpoints
             })
             .WithName("ActualizarProducto")
             .WithSummary("Reemplazar un producto completo")
-            .RequireRateLimiting(PoliticasLimite.Mutaciones)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
         group.MapPatch("/{id:guid}", async (Guid id, PatchProductoRequest body, ISender sender, CancellationToken ct) =>
@@ -80,9 +76,9 @@ public static class ProductosEndpoints
             })
             .WithName("PatchProducto")
             .WithSummary("Actualizar parcialmente un producto")
-            .RequireRateLimiting(PoliticasLimite.Mutaciones)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
         group.MapDelete("/{id:guid}", async (Guid id, ISender sender, CancellationToken ct) =>
@@ -92,7 +88,6 @@ public static class ProductosEndpoints
             })
             .WithName("EliminarProducto")
             .WithSummary("Eliminar un producto")
-            .RequireRateLimiting(PoliticasLimite.Mutaciones)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
 

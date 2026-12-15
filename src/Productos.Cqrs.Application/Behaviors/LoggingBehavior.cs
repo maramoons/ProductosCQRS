@@ -16,12 +16,12 @@ internal sealed class LoggingBehavior<TRequest, TResponse>(ILogger<LoggingBehavi
         try
         {
             var response = await next();
-            logger.LogInformation("{Request} completado en {Ms:N1} ms", nombre, Stopwatch.GetElapsedTime(inicio).TotalMilliseconds);
+            logger.LogDebug("{Request} completado en {Ms:N1} ms", nombre, Stopwatch.GetElapsedTime(inicio).TotalMilliseconds);
             return response;
         }
         catch (Exception ex)
         {
-            logger.LogWarning("{Request} fallo en {Ms:N1} ms: {Error}", nombre, Stopwatch.GetElapsedTime(inicio).TotalMilliseconds, ex.Message);
+            logger.LogDebug("{Request} fallo en {Ms:N1} ms: {Error}", nombre, Stopwatch.GetElapsedTime(inicio).TotalMilliseconds, ex.Message);
             throw;
         }
     }

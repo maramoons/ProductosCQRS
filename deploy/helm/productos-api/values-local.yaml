@@ -4,7 +4,6 @@ api:
   environment: Development
   openApiHabilitado: true
   service:
-    type: NodePort
+    type: ClusterIP
 
-postgres:
-  password: "123"
+existingSecret: "productos-secret"

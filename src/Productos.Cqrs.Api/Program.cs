@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Productos.Cqrs.Api.Endpoints;
 using Productos.Cqrs.Api.ExceptionHandling;
 using Productos.Cqrs.Api.Observabilidad;
-using Productos.Cqrs.Api.Seguridad;
 using Productos.Cqrs.Application;
 using Productos.Cqrs.Infrastructure;
 using Scalar.AspNetCore;
@@ -35,7 +34,6 @@ try
 
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-    builder.Services.AgregarRateLimitingPorIp(builder.Configuration);
 
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     if (string.IsNullOrWhiteSpace(connectionString))
@@ -54,9 +52,8 @@ try
 
     app.UsarLoggingHttpEstructurado();
     app.UseExceptionHandler();
-    app.UseRateLimiter();
 
-    var openApiHabilitado = app.Configuration.GetValue("OpenApi:Habilitado", true);
+    var openApiHabilitado = app.Configuration.GetValue("OpenApi:Habilitado", app.Environment.IsDevelopment());
     if (openApiHabilitado)
     {
         app.MapOpenApi();

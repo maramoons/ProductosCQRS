@@ -47,6 +47,7 @@ internal sealed class ProductosReadStore(ProductosDbContext db) : IProductosRead
 
         var elementos = await query
             .OrderBy(p => p.Nombre)
+            .ThenBy(p => p.Id)
             .Skip((pagina - 1) * tamanoPagina)
             .Take(tamanoPagina)
             .Select(p => new ProductoResponse(

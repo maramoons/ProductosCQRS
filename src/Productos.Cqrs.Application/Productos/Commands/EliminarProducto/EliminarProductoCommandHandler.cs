@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Productos.Cqrs.Application.Abstractions.Messaging;
 using Productos.Cqrs.Application.Common;
 using Productos.Cqrs.Domain.Productos;
@@ -7,7 +8,8 @@ namespace Productos.Cqrs.Application.Productos.Commands.EliminarProducto;
 
 internal sealed class EliminarProductoCommandHandler(
     IProductoRepository repository,
-    IUnitOfWork unitOfWork) : ICommandHandler<EliminarProductoCommand, bool>
+    IUnitOfWork unitOfWork,
+    ILogger<EliminarProductoCommandHandler> logger) : ICommandHandler<EliminarProductoCommand, bool>
 {
     public async Task<bool> Handle(EliminarProductoCommand command, CancellationToken ct)
     {
@@ -16,6 +18,8 @@ internal sealed class EliminarProductoCommandHandler(
 
         repository.Eliminar(producto);
         await unitOfWork.SaveChangesAsync(ct);
+
+        logger.LogInformation("Producto {ProductoId} eliminado", producto.Id);
 
         return true;
     }
