@@ -1,0 +1,10 @@
+api:
+  image:
+    pullPolicy: Never
+  environment: Development
+  openApiHabilitado: true
+  service:
+    type: NodePort
+
+postgres:
+  password: "123"

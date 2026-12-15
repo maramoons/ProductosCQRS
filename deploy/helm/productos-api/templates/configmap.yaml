@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "productos-api.fullname" . }}-config
+  labels:
+    {{- include "productos-api.labels" . | nindent 4 }}
+data:
+  ASPNETCORE_ENVIRONMENT: {{ .Values.api.environment | quote }}
+  OpenApi__Habilitado: {{ .Values.api.openApiHabilitado | quote }}
+  {{- if .Values.seq.enabled }}
+  Seq__Url: "http://{{ include "productos-api.fullname" . }}-seq:{{ .Values.seq.servicePort }}"
+  {{- end }}
+  LimitesTasa__VentanaSegundos: {{ .Values.api.rateLimit.ventanaSegundos | quote }}
+  LimitesTasa__ConsultasPorVentana: {{ .Values.api.rateLimit.consultasPorVentana | quote }}
+  LimitesTasa__MutacionesPorVentana: {{ .Values.api.rateLimit.mutacionesPorVentana | quote }}
+  POSTGRES_DB: {{ .Values.postgres.database | quote }}
+  POSTGRES_USER: {{ .Values.postgres.username | quote }}

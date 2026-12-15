@@ -1,0 +1,59 @@
+{{- if .Values.seq.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "productos-api.fullname" . }}-seq
+  labels:
+    {{- include "productos-api.labels" . | nindent 4 }}
+    app.kubernetes.io/component: observability
+spec:
+  selector:
+    {{- include "productos-api.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: observability
+  ports:
+    - name: http
+      port: {{ .Values.seq.servicePort }}
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "productos-api.fullname" . }}-seq
+  labels:
+    {{- include "productos-api.labels" . | nindent 4 }}
+    app.kubernetes.io/component: observability
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "productos-api.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: observability
+  template:
+    metadata:
+      labels:
+        {{- include "productos-api.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: observability
+    spec:
+      containers:
+        - name: seq
+          image: {{ .Values.seq.image }}
+          ports:
+            - containerPort: 80
+          env:
+            - name: ACCEPT_EULA
+              value: "Y"
+          readinessProbe:
+            httpGet:
+              path: /api
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.seq.resources | nindent 12 }}
+          volumeMounts:
+            - name: seq-data
+              mountPath: /data
+      volumes:
+        - name: seq-data
+          emptyDir: {}
+{{- end }}

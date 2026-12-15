@@ -18,6 +18,21 @@ services:
       timeout: 5s
       retries: 10
 
+  seq:
+    image: datalust/seq:2024.3
+    container_name: productos-seq
+    environment:
+      ACCEPT_EULA: "Y"
+    ports:
+      - "${SEQ_PORT:-5341}:80"
+    volumes:
+      - seq_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:80/api || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
   api:
     build:
       context: .
@@ -26,11 +41,19 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      seq:
+        condition: service_started
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-ProductosDb};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-123}
+      Seq__Url: ${SEQ_URL:-http://seq:80}
+      OpenApi__Habilitado: ${OPENAPI_HABILITADO:-true}
+      LimitesTasa__VentanaSegundos: ${LIMITES_VENTANA_SEGUNDOS:-60}
+      LimitesTasa__ConsultasPorVentana: ${LIMITES_CONSULTAS:-60}
+      LimitesTasa__MutacionesPorVentana: ${LIMITES_MUTACIONES:-20}
     ports:
       - "${API_PORT:-9090}:9090"
 
 volumes:
   postgres_data:
+  seq_data:

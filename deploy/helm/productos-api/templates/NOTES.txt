@@ -1,0 +1,11 @@
+Productos.Cqrs API desplegada con exito.
+
+1. Reenviar puertos en Minikube para acceder a la API y Scalar:
+   kubectl port-forward svc/{{ include "productos-api.fullname" . }} 9090:{{ .Values.api.service.port }}
+   Luego abre: http://localhost:9090/scalar/v1
+
+{{- if .Values.seq.enabled }}
+2. Reenviar puertos para ver los logs estructurados en Seq:
+   kubectl port-forward svc/{{ include "productos-api.fullname" . }}-seq 5341:{{ .Values.seq.servicePort }}
+   Luego abre: http://localhost:5341
+{{- end }}

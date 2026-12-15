@@ -1,0 +1,9 @@
+replicaCount: 2
+
+api:
+  image:
+    pullPolicy: Always
+  environment: Production
+  openApiHabilitado: false
+
+existingSecret: "productos-secret"

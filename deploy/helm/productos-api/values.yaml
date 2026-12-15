@@ -1,0 +1,52 @@
+replicaCount: 1
+
+api:
+  image:
+    repository: productos-cqrs-api
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  containerPort: 9090
+  service:
+    type: ClusterIP
+    port: 80
+  environment: Production
+  openApiHabilitado: true
+  rateLimit:
+    ventanaSegundos: 60
+    consultasPorVentana: 60
+    mutacionesPorVentana: 20
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+postgres:
+  image: postgres:17-alpine
+  database: ProductosDb
+  username: postgres
+  password: "cambiar-en-secrets"
+  storageSize: 1Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+seq:
+  enabled: true
+  image: datalust/seq:2024.3
+  servicePort: 80
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+existingSecret: ""

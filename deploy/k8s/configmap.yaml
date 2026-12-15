@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: productos-config
+  namespace: productos-cqrs
+data:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  OpenApi__Habilitado: "true"
+  Seq__Url: "http://productos-seq:80"
+  LimitesTasa__VentanaSegundos: "60"
+  LimitesTasa__ConsultasPorVentana: "60"
+  LimitesTasa__MutacionesPorVentana: "20"
+  POSTGRES_DB: "ProductosDb"
+  POSTGRES_USER: "postgres"

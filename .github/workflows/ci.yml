@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, master, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dotnet:
+    name: Restore y Build (.NET 10)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Productos.Cqrs.sln
+
+      - name: Build Release
+        run: dotnet build Productos.Cqrs.sln --configuration Release --no-restore
+
+  helm:
+    name: Validar Chart de Helm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/setup-helm@v4
+
+      - name: Helm Lint (local y prod)
+        run: |
+          helm lint deploy/helm/productos-api -f deploy/helm/productos-api/values-local.yaml
+          helm lint deploy/helm/productos-api -f deploy/helm/productos-api/values-prod.yaml
+
+  docker:
+    name: Validar Build de Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build de imagen (sin push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
