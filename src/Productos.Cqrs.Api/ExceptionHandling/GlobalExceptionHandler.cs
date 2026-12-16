@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Productos.Cqrs.Api.Observabilidad;
 using Productos.Cqrs.Application.Common;
 using Productos.Cqrs.Domain.Common;
 
@@ -79,6 +80,7 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
         }
 
         problem.Extensions["traceId"] = context.TraceIdentifier;
+        problem.Extensions["correlationId"] = SerilogExtensions.ObtenerCorrelationId(context);
         context.Response.StatusCode = problem.Status!.Value;
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext
         {

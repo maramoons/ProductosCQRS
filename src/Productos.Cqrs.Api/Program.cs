@@ -55,7 +55,7 @@ try
 
     app.Services.InicializarBaseDeDatos();
 
-    app.UsarLoggingHttpEstructurado();
+    app.UsarCorrelacionYLoggingHttp();
     app.UseExceptionHandler();
 
     var openApiHabilitado = app.Configuration.GetValue("OpenApi:Habilitado", app.Environment.IsDevelopment());

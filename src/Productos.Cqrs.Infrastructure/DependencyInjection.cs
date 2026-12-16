@@ -13,9 +13,13 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
     {
-        // Conexion con PostgreSQL, lee el .env
+        // Conexion con PostgreSQL con reintentos ante fallos transitorios
         services.AddDbContext<ProductosDbContext>(options =>
-            options.UseNpgsql(connectionString));
+            options.UseNpgsql(connectionString, npgsql =>
+                npgsql.EnableRetryOnFailure(
+                    maxRetryCount: 3,
+                    maxRetryDelay: TimeSpan.FromSeconds(5),
+                    errorCodesToAdd: null)));
 
         // Escritura
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ProductosDbContext>());

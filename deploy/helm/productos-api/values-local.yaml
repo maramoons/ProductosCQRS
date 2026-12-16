@@ -1,6 +1,6 @@
 api:
   image:
-    pullPolicy: Never
+    pullPolicy: IfNotPresent
   environment: Development
   openApiHabilitado: true
   service:

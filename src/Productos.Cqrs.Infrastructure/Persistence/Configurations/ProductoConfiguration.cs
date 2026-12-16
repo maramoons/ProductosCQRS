@@ -18,5 +18,8 @@ internal sealed class ProductoConfiguration : IEntityTypeConfiguration<Producto>
         builder.Property(p => p.Precio).HasPrecision(18, 2);
         builder.Property(p => p.Categoria).HasConversion<string>().HasMaxLength(50);
         builder.Property(p => p.Estado).HasConversion<string>().HasMaxLength(50);
+        builder.HasIndex(p => new { p.Marca, p.Modelo })
+            .IsUnique()
+            .HasDatabaseName("UX_Productos_Marca_Modelo");
     }
 }
