@@ -51,7 +51,7 @@ kubectl create secret generic productos-secret \
 ```
 
 ### Paso 2: Desplegar con Helm
-El chart descarga por defecto la imagen versionada desde **Docker Hub** (`maramoons/productos-cqrs-api:1.0.0`, con `pullPolicy: IfNotPresent`). Si acabas de compilar cambios locales, también puedes cargarla antes con `docker build -t maramoons/productos-cqrs-api:1.0.0 .` y `minikube image load maramoons/productos-cqrs-api:1.0.0`.
+El chart descarga por defecto la imagen versionada desde **Docker Hub** (`maramonse/productos-cqrs-api:1.0.0`, con `pullPolicy: IfNotPresent`). Si acabas de compilar cambios locales, también puedes cargarla antes con `docker build -t maramonse/productos-cqrs-api:1.0.0 .` y `minikube image load maramonse/productos-cqrs-api:1.0.0`.
 
 ```bash
 helm lint deploy/helm/productos-api -f deploy/helm/productos-api/values-local.yaml

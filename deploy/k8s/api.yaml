@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: maramoons/productos-cqrs-api:1.0.0
+          image: maramonse/productos-cqrs-api:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
