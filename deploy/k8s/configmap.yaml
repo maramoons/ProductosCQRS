@@ -7,5 +7,8 @@ data:
   ASPNETCORE_ENVIRONMENT: "Production"
   OpenApi__Habilitado: "true"
   Seq__Url: "http://productos-seq:80"
+  ProductSettings__MinimumStock: "1"
+  ProductSettings__MinimumPrice: "1000"
+  ProductSettings__MaximumPrice: "50000000"
   POSTGRES_DB: "ProductosDb"
   POSTGRES_USER: "postgres"

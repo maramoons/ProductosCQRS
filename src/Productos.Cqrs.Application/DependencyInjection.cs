@@ -3,15 +3,19 @@ using Microsoft.Extensions.DependencyInjection;
 using Productos.Cqrs.Application.Abstractions.Messaging;
 using Productos.Cqrs.Application.Behaviors;
 using Productos.Cqrs.Application.Messaging;
+using Productos.Cqrs.Application.Productos;
 
 namespace Productos.Cqrs.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddApplication(this IServiceCollection services)
+    public static IServiceCollection AddApplication(
+        this IServiceCollection services,
+        ProductSettings? productSettings = null)
     {
         var assembly = typeof(DependencyInjection).Assembly;
 
+        services.AddSingleton(productSettings ?? new ProductSettings());
         services.AddScoped<ISender, Sender>();
 
         // Registra todos los handlers (commands y queries) del ensamblado.

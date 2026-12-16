@@ -48,6 +48,9 @@ services:
       ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-ProductosDb};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?Configurar POSTGRES_PASSWORD}
       Seq__Url: ${SEQ_URL:-http://seq:80}
       OpenApi__Habilitado: ${OPENAPI_HABILITADO:-true}
+      ProductSettings__MinimumStock: ${PRODUCT_MIN_STOCK:-1}
+      ProductSettings__MinimumPrice: ${PRODUCT_MIN_PRICE:-1000}
+      ProductSettings__MaximumPrice: ${PRODUCT_MAX_PRICE:-50000000}
     ports:
       - "${API_PORT:-9090}:9090"
 

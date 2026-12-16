@@ -10,5 +10,8 @@ data:
   {{- if .Values.seq.enabled }}
   Seq__Url: "http://{{ include "productos-api.fullname" . }}-seq:{{ .Values.seq.servicePort }}"
   {{- end }}
+  ProductSettings__MinimumStock: {{ .Values.api.productSettings.minimumStock | quote }}
+  ProductSettings__MinimumPrice: {{ .Values.api.productSettings.minimumPrice | quote }}
+  ProductSettings__MaximumPrice: {{ .Values.api.productSettings.maximumPrice | quote }}
   POSTGRES_DB: {{ .Values.postgres.database | quote }}
   POSTGRES_USER: {{ .Values.postgres.username | quote }}

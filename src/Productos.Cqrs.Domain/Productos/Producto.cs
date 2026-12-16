@@ -4,9 +4,6 @@ namespace Productos.Cqrs.Domain.Productos;
 
 public sealed class Producto : Entity
 {
-    public const decimal PrecioMinimo = 1_000m;
-    public const decimal PrecioMaximo = 50_000_000m;
-
     private Producto() { } // Requerido por el ORM
 
     public string Nombre { get; private set; } = null!;
@@ -30,8 +27,8 @@ public sealed class Producto : Entity
             throw new DomainException("La marca del producto es obligatoria.");
         if (string.IsNullOrWhiteSpace(modelo))
             throw new DomainException("El modelo del producto es obligatorio.");
-        if (precio is < PrecioMinimo or > PrecioMaximo)
-            throw new DomainException($"El precio debe estar entre {PrecioMinimo:N0} y {PrecioMaximo:N0}.");
+        if (precio <= 0)
+            throw new DomainException("El precio debe ser mayor a cero.");
         if (stock < 0)
             throw new DomainException("El stock no puede ser negativo.");
 
@@ -61,8 +58,8 @@ public sealed class Producto : Entity
             throw new DomainException("La marca del producto es obligatoria.");
         if (string.IsNullOrWhiteSpace(modelo))
             throw new DomainException("El modelo del producto es obligatorio.");
-        if (precio is < PrecioMinimo or > PrecioMaximo)
-            throw new DomainException($"El precio debe estar entre {PrecioMinimo:N0} y {PrecioMaximo:N0}.");
+        if (precio <= 0)
+            throw new DomainException("El precio debe ser mayor a cero.");
         if (stock < 0)
             throw new DomainException("El stock no puede ser negativo.");
 
@@ -113,8 +110,8 @@ public sealed class Producto : Entity
 
         if (precio is not null)
         {
-            if (precio.Value is < PrecioMinimo or > PrecioMaximo)
-                throw new DomainException($"El precio debe estar entre {PrecioMinimo:N0} y {PrecioMaximo:N0}.");
+            if (precio.Value <= 0)
+                throw new DomainException("El precio debe ser mayor a cero.");
             Precio = precio.Value;
         }
 

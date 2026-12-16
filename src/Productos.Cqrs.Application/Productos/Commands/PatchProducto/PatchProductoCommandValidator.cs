@@ -4,7 +4,7 @@ namespace Productos.Cqrs.Application.Productos.Commands.PatchProducto;
 
 internal sealed class PatchProductoCommandValidator : AbstractValidator<PatchProductoCommand>
 {
-    public PatchProductoCommandValidator()
+    public PatchProductoCommandValidator(ProductSettings settings)
     {
         RuleFor(x => x.Id).NotEmpty();
 
@@ -34,9 +34,13 @@ internal sealed class PatchProductoCommandValidator : AbstractValidator<PatchPro
             RuleFor(x => x.Categoria!.Value).IsInEnum());
 
         When(x => x.Precio is not null, () =>
-            RuleFor(x => x.Precio!.Value).GreaterThan(0));
+            RuleFor(x => x.Precio!.Value)
+                .InclusiveBetween(settings.MinimumPrice, settings.MaximumPrice)
+                .WithMessage($"El precio debe estar entre {settings.MinimumPrice:N0} y {settings.MaximumPrice:N0}."));
 
         When(x => x.Stock is not null, () =>
-            RuleFor(x => x.Stock!.Value).GreaterThanOrEqualTo(0));
+            RuleFor(x => x.Stock!.Value)
+                .GreaterThanOrEqualTo(settings.MinimumStock)
+                .WithMessage($"El stock minimo permitido es {settings.MinimumStock}."));
     }
 }

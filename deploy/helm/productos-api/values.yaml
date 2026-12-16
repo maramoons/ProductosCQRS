@@ -11,6 +11,10 @@ api:
     port: 80
   environment: Production
   openApiHabilitado: true
+  productSettings:
+    minimumStock: 1
+    minimumPrice: 1000
+    maximumPrice: 50000000
   resources:
     requests:
       cpu: 100m

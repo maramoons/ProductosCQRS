@@ -6,6 +6,7 @@ using Productos.Cqrs.Api.Endpoints;
 using Productos.Cqrs.Api.ExceptionHandling;
 using Productos.Cqrs.Api.Observabilidad;
 using Productos.Cqrs.Application;
+using Productos.Cqrs.Application.Productos;
 using Productos.Cqrs.Infrastructure;
 using Scalar.AspNetCore;
 using Serilog;
@@ -40,7 +41,11 @@ try
         throw new InvalidOperationException(
             "Falta la connection string 'DefaultConnection'. Configurala en appsettings.Development.json, User Secrets o ConnectionStrings__DefaultConnection.");
 
-    builder.Services.AddApplication();
+    var productSettings = builder.Configuration
+        .GetSection(ProductSettings.SectionName)
+        .Get<ProductSettings>() ?? new ProductSettings();
+
+    builder.Services.AddApplication(productSettings);
     builder.Services.AddInfrastructure(connectionString);
 
     builder.Services.AddHealthChecks()
