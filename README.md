@@ -87,6 +87,9 @@ Copia `.env.example` a `.env` (excluido de Git) y define una contraseña segura 
 | `OPENAPI_HABILITADO` | Habilita `/openapi/v1.json` y `/scalar/v1` | `true` en local/demo, `false` en prod |
 | `SEQ_PORT` | Puerto local de la UI/ingesta de Seq | `5341` |
 | `SEQ_URL` | URL de Seq para Serilog (`Seq:Url`) | `http://seq:80` en Docker |
+| `PRODUCT_MIN_STOCK` | Stock mínimo permitido (`ProductSettings:MinimumStock`) | `1` |
+| `PRODUCT_MIN_PRICE` | Precio mínimo permitido (`ProductSettings:MinimumPrice`) | `1000` |
+| `PRODUCT_MAX_PRICE` | Precio máximo permitido (`ProductSettings:MaximumPrice`) | `50000000` |
 
 ---
 

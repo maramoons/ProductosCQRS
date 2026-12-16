@@ -92,7 +92,19 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
     {
         for (var actual = exception; actual is not null; actual = actual.InnerException)
         {
-            if (actual is NpgsqlException and not PostgresException)
+            if (actual is PostgresException pgEx)
+            {
+                if (pgEx.SqlState is PostgresErrorCodes.AdminShutdown
+                    or PostgresErrorCodes.CrashShutdown
+                    or PostgresErrorCodes.CannotConnectNow)
+                {
+                    return true;
+                }
+
+                continue;
+            }
+
+            if (actual is NpgsqlException)
                 return true;
         }
 
