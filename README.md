@@ -116,10 +116,16 @@ Las reglas de validación de stock y precio se parametrizan desde `ConfigMap` / 
 
 ## 7. CI/CD y Docker Hub
 
-* **CI (`.github/workflows/ci.yml`):** se ejecuta en `push` a `main`/`master`/`develop` y `pull_request`. Ejecuta `dotnet restore`, `dotnet build -c Release --no-restore`, `helm lint` (local y prod) y valida el build de Docker.
-* **CD (`.github/workflows/cd.yml`):** se ejecuta con tags semver `v*.*.*` o `workflow_dispatch`. Requiere los secrets `DOCKERHUB_USERNAME` y `DOCKERHUB_TOKEN` en GitHub Actions para publicar `<usuario>/productos-cqrs-api:<version>` y `:latest` en **Docker Hub**, realiza el despliegue simulado (`helm template` + `helm package` con `values-prod.yaml` sin credenciales) y sube `helm-release-<version>` como artifact.
-* *Nota sobre runner self-hosted:* para un despliegue automático directo en un Minikube local desde GitHub Actions se requeriría registrar un runner `self-hosted` restringido únicamente a ramas/tags de confianza (no a PRs de terceros); por seguridad y portabilidad, el repositorio mantiene el CD simulado permitido por la rúbrica.
+El repositorio utiliza una arquitectura **híbrida de runners** en GitHub Actions:
 
+* **CI (`.github/workflows/ci.yml` — `ubuntu-latest`):** se ejecuta en `push` a `main`/`master`/`develop` y en `pull_request`. Ejecuta `dotnet restore`, `dotnet build -c Release --no-restore`, `helm lint` (local y prod) y valida el build de la imagen Docker.
+* **CD (`.github/workflows/cd.yml`):** se ejecuta únicamente con tags semver `v*.*.*` o ejecución manual (`workflow_dispatch`), en dos etapas:
+  1. **`publicar-imagen` (`ubuntu-latest`):** construye la imagen Docker y la publica en **Docker Hub** (`<usuario>/productos-cqrs-api:<version>` y `:latest`) usando los secrets `DOCKERHUB_USERNAME` y `DOCKERHUB_TOKEN`.
+  2. **`despliegue-helm` (`[self-hosted, Windows, X64]`):** ejecuta el despliegue real en el Minikube local de Windows mediante PowerShell:
+     * Verifica `minikube status`, fuerza el contexto `minikube`, valida la existencia de `productos-secret` en `default` y corre `helm lint` con `values-local.yaml`.
+     * Despliega con `helm upgrade --install --atomic` usando la imagen y versión publicadas en Docker Hub.
+     * Comprueba `kubectl rollout status`, valida la imagen exacta en ejecución, lista pods/servicios, realiza un smoke test contra `/health/live` y `/health/ready` y empaqueta el chart (`.tgz`) como artifact.
+* **Seguridad del runner:** al tratarse de un repositorio público, el `self-hosted` runner **solo** participa en el workflow `cd.yml` (disparado por tags o `workflow_dispatch`), nunca en `pull_request` externos, y debe ejecutarse en una carpeta dedicada (ej. `C:\actions-runner`) bajo una cuenta con privilegios acotados, sin subir tokens ni `kubeconfig` al repositorio.
 ---
 
 ## 8. Alternativa de desarrollo local: Docker Compose

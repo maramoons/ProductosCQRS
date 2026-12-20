@@ -66,33 +66,110 @@ jobs:
           cache-to: type=gha,mode=max
 
   despliegue-helm:
-    name: Despliegue automatizado (Helm simulado)
+    name: Despliegue automatizado en Minikube
     needs: publicar-imagen
-    runs-on: ubuntu-latest
+    if: ${{ github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' }}
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 10
     env:
       VERSION: ${{ needs.publicar-imagen.outputs.version }}
       IMAGE: ${{ needs.publicar-imagen.outputs.image }}
     steps:
       - uses: actions/checkout@v4
 
-      - uses: azure/setup-helm@v4
-
-      - name: Validar y renderizar manifiestos Helm
+      - name: Verificar Minikube, contexto Kubernetes y Secret
+        shell: powershell
         run: |
-          helm lint deploy/helm/productos-api -f deploy/helm/productos-api/values-prod.yaml
-          helm template productos-api deploy/helm/productos-api \
-            -f deploy/helm/productos-api/values-prod.yaml \
-            --set api.image.repository="$IMAGE" \
-            --set api.image.tag="$VERSION" > rendered-manifests.yaml
-          echo "Manifiestos renderizados para $IMAGE:$VERSION"
+          $ErrorActionPreference = 'Stop'
+          minikube status
+          if ($LASTEXITCODE -ne 0) { throw 'Minikube no esta en ejecucion.' }
+
+          kubectl config use-context minikube
+          if ($LASTEXITCODE -ne 0) { throw 'No se pudo seleccionar el contexto minikube.' }
+
+          $contexto = (kubectl config current-context).Trim()
+          if ($contexto -ne 'minikube') {
+            throw "Contexto inesperado: '$contexto'. Se esperaba 'minikube'."
+          }
+
+          kubectl cluster-info
+          if ($LASTEXITCODE -ne 0) { throw 'El cluster de Kubernetes no responde.' }
+
+          kubectl get secret productos-secret --namespace default | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            throw "Falta el Secret 'productos-secret' en el namespace 'default'."
+          }
+
+          helm version --short
+          if ($LASTEXITCODE -ne 0) { throw 'Helm CLI no esta disponible en el runner.' }
+
+      - name: Validar Chart de Helm
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          helm lint deploy/helm/productos-api -f deploy/helm/productos-api/values-local.yaml
+          if ($LASTEXITCODE -ne 0) { throw 'Fallo la validacion helm lint.' }
+
+      - name: Desplegar en Minikube con Helm
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          helm upgrade --install productos-api deploy/helm/productos-api `
+            --namespace default `
+            -f deploy/helm/productos-api/values-local.yaml `
+            --set api.image.repository="$env:IMAGE" `
+            --set-string api.image.tag="$env:VERSION" `
+            --set api.image.pullPolicy=Always `
+            --atomic `
+            --timeout 5m
+          if ($LASTEXITCODE -ne 0) { throw 'Fallo el despliegue con Helm.' }
+
+      - name: Verificar rollout, imagen, pods y servicios
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          kubectl rollout status deployment/productos-api --namespace default --timeout=180s
+          if ($LASTEXITCODE -ne 0) { throw 'El rollout de deployment/productos-api fallo.' }
+
+          $esperada = "$env:IMAGE`:$env:VERSION"
+          $actual = (kubectl get deployment productos-api --namespace default -o jsonpath="{.spec.template.spec.containers[?(@.name=='api')].image}").Trim()
+          Write-Host "Imagen desplegada: $actual"
+          if ($actual -ne $esperada) {
+            throw "Imagen incorrecta. Esperada: $esperada. Desplegada: $actual"
+          }
+
+          kubectl get pods,services --namespace default
+          if ($LASTEXITCODE -ne 0) { throw 'Error al listar pods y servicios.' }
+
+      - name: Comprobar health checks (/health/live y /health/ready)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pf = Start-Process kubectl -ArgumentList 'port-forward', 'svc/productos-api', '19090:80', '--namespace', 'default' -PassThru -WindowStyle Hidden
+          try {
+            Start-Sleep -Seconds 3
+            $live = Invoke-WebRequest -Uri 'http://localhost:19090/health/live' -UseBasicParsing -TimeoutSec 10
+            $ready = Invoke-WebRequest -Uri 'http://localhost:19090/health/ready' -UseBasicParsing -TimeoutSec 10
+            Write-Host "Health live: $($live.StatusCode) | Health ready: $($ready.StatusCode)"
+            if ($live.StatusCode -ne 200 -or $ready.StatusCode -ne 200) {
+              throw "Health check fallo (live=$($live.StatusCode), ready=$($ready.StatusCode))."
+            }
+          }
+          finally {
+            if ($pf -and -not $pf.HasExited) {
+              Stop-Process -Id $pf.Id -Force
+            }
+          }
 
       - name: Empaquetar Chart
-        run: helm package deploy/helm/productos-api --version "$VERSION" --app-version "$VERSION"
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          helm package deploy/helm/productos-api --version "$env:VERSION" --app-version "$env:VERSION"
+          if ($LASTEXITCODE -ne 0) { throw 'Error al empaquetar el chart Helm.' }
 
       - name: Subir artefacto de despliegue
         uses: actions/upload-artifact@v4
         with:
           name: helm-release-${{ env.VERSION }}
-          path: |
-            rendered-manifests.yaml
-            productos-api-*.tgz
+          path: productos-api-*.tgz
