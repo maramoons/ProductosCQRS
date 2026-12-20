@@ -3,7 +3,7 @@ replicaCount: 1
 api:
   image:
     repository: maramonse/productos-cqrs-api
-    tag: "1.0.0"
+    tag: "1.0.2"
     pullPolicy: IfNotPresent
   containerPort: 9090
   service:

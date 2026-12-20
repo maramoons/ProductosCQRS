@@ -51,7 +51,7 @@ kubectl create secret generic productos-secret \
 ```
 
 ### Paso 2: Desplegar con Helm
-El chart descarga por defecto la imagen versionada desde **Docker Hub** (`maramonse/productos-cqrs-api:1.0.0`, con `pullPolicy: IfNotPresent`). Si acabas de compilar cambios locales, también puedes cargarla antes con `docker build -t maramonse/productos-cqrs-api:1.0.0 .` y `minikube image load maramonse/productos-cqrs-api:1.0.0`.
+El chart descarga por defecto la imagen versionada desde **Docker Hub** (`maramonse/productos-cqrs-api:1.0.2`, con `pullPolicy: IfNotPresent`). Si acabas de compilar cambios locales, también puedes cargarla antes con `docker build -t maramonse/productos-cqrs-api:1.0.2 .` y `minikube image load maramonse/productos-cqrs-api:1.0.2`.
 
 ```bash
 helm lint deploy/helm/productos-api -f deploy/helm/productos-api/values-local.yaml
@@ -126,6 +126,9 @@ El repositorio utiliza una arquitectura **híbrida de runners** en GitHub Action
      * Despliega con `helm upgrade --install --atomic` usando la imagen y versión publicadas en Docker Hub.
      * Comprueba `kubectl rollout status`, valida la imagen exacta en ejecución, lista pods/servicios, realiza un smoke test contra `/health/live` y `/health/ready` y empaqueta el chart (`.tgz`) como artifact.
 * **Seguridad del runner:** al tratarse de un repositorio público, el `self-hosted` runner **solo** participa en el workflow `cd.yml` (disparado por tags o `workflow_dispatch`), nunca en `pull_request` externos, y debe ejecutarse en una carpeta dedicada (ej. `C:\actions-runner`) bajo una cuenta con privilegios acotados, sin subir tokens ni `kubeconfig` al repositorio.
+* **Ejecuciones verificadas:**
+  * [Último CI exitoso](https://github.com/maramoons/ProductosCQRS/actions/runs/50568626049)
+  * [Último CD exitoso (despliegue real en Minikube)](https://github.com/maramoons/ProductosCQRS/actions/runs/50568713527)
 ---
 
 ## 8. Alternativa de desarrollo local: Docker Compose
